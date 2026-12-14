@@ -1,0 +1,18 @@
+name: CI
+# Bare-metal x86-64 firmware: builds for x86_64-unknown-none with the pinned
+# nightly toolchain; the allocator subcrate is also checked on the host.
+on:
+  push:
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@nightly-2026-11-21
+        with:
+          targets: x86_64-unknown-none
+      - name: Build firmware (bare metal)
+        run: cargo build --release --locked
+      - name: Allocator subcrate host check
+        run: cargo check -p ferrifirm-allocator --target x86_64-unknown-linux-gnu --locked
