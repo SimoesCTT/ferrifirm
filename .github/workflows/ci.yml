@@ -9,8 +9,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@nightly-2026-11-21
+      - uses: dtolnay/rust-toolchain@master
         with:
+          toolchain: nightly-2026-11-21
           targets: x86_64-unknown-none
       - name: Build firmware (bare metal)
         run: cargo build --release --locked
