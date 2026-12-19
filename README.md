@@ -1,3 +1,8 @@
+<!-- payhip-funnel -->
+> **▶ Get FerriFirm ready to use:** [Buy on Payhip — instant download](https://payhip.com/b/Q5vnH?utm_source=github&utm_medium=readme&utm_campaign=ferrifirm) · Support: amexsimoes@gmail.com
+> Prefer building from source? This repo has you covered — see the install/build docs below.
+<!-- /payhip-funnel -->
+
 # FerriFirm
 
 **A bare-metal x86_64 firmware implementation written in Rust.**
