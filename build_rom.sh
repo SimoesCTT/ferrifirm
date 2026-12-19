@@ -1,7 +1,10 @@
 #!/bin/bash
 set -euo pipefail
 
-cd "$(dirname "$0")"
+# Build from the repository root regardless of the caller's directory
+# or where the clone lives.
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR"
 
 echo "Building FerriFirm..."
 

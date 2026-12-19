@@ -1,6 +1,14 @@
+import sys
 from pathlib import Path
 
-rom = Path("ferrifirm.bin").read_bytes()
+# Default to the ROM next to this script (the repository root), so the
+# check works from any working directory; an explicit path may be given.
+rom_path = (
+    Path(sys.argv[1])
+    if len(sys.argv) > 1
+    else Path(__file__).resolve().parent / "ferrifirm.bin"
+)
+rom = rom_path.read_bytes()
 
 assert len(rom) == 1048576, (
     f"Incorrect ROM size: {len(rom)}"

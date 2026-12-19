@@ -13,6 +13,8 @@ jobs:
         with:
           toolchain: nightly-2026-11-21
           targets: x86_64-unknown-none
+      - name: No hard-coded developer-machine paths
+        run: python3 scripts/check_no_hardcoded_paths.py
       - name: Build firmware (bare metal)
         run: cargo build --release --locked
       - name: Allocator subcrate host check

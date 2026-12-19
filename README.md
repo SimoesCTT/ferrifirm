@@ -82,6 +82,9 @@ ferrifirm/
 │   ├── sec.rs
 │   ├── pei.rs
 │   └── dxe.rs
+├── allocator/          # host-testable allocator subcrate
+├── scripts/
+│   └── check_no_hardcoded_paths.py
 ├── link.ld
 ├── build_rom.sh
 └── verify.py
@@ -117,8 +120,12 @@ The project uses its pinned Rust toolchain configuration.
 
 Build the firmware ROM:
 
+Clone the repository anywhere and build from the clone root — no
+machine-specific paths are required:
+
 ```bash
-cd "$HOME/Desktop/ferrifirm comp"
+git clone https://github.com/SimoesCTT/ferrifirm.git
+cd ferrifirm
 bash build_rom.sh
 ```
 
@@ -132,6 +139,13 @@ The verification utility is:
 
 ```bash
 python3 verify.py
+```
+
+Docs and scripts must not hard-code a developer-machine path; CI enforces
+this, and it can be checked locally with:
+
+```bash
+python3 scripts/check_no_hardcoded_paths.py
 ```
 
 ## Testing
@@ -171,3 +185,8 @@ Future work includes:
 FerriFirm explores how much of a traditional x86_64 firmware stack can be implemented directly in Rust without relying on a C firmware codebase.
 
 Correct initialization, explicit memory ownership and well-defined firmware interfaces are central design principles.
+
+## Licence
+
+Licensed under either of MIT (`LICENSE-MIT`) or Apache-2.0
+(`LICENSE-APACHE`), at your option.
