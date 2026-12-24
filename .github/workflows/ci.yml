@@ -1,6 +1,6 @@
 name: CI
 # Bare-metal x86-64 firmware: builds for x86_64-unknown-none with the pinned
-# nightly toolchain; the allocator subcrate is also checked on the host.
+# nightly toolchain; the host-testable subcrates are also tested on the host.
 on:
   push:
   pull_request:
@@ -17,5 +17,5 @@ jobs:
         run: python3 scripts/check_no_hardcoded_paths.py
       - name: Build firmware (bare metal)
         run: cargo build --release --locked
-      - name: Allocator subcrate host check
-        run: cargo check -p ferrifirm-allocator --target x86_64-unknown-linux-gnu --locked
+      - name: Subcrate host tests
+        run: cargo test -p ferrifirm-allocator -p ferrifirm-diagnostics --target x86_64-unknown-linux-gnu --locked

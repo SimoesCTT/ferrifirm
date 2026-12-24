@@ -71,6 +71,23 @@ The implementation includes:
 
 The DXE implementation is the foundation for subsequent driver and hardware initialization work.
 
+### Panic diagnostics
+
+A panic anywhere in SEC, PEI or DXE is reported on the debug console
+(port `0xE9`) before the firmware halts, instead of halting silently:
+
+```text
+FERRIFIRM PANIC: <message>
+  at <file>:<line>:<column>
+FERRIFIRM: HALTED
+```
+
+The report is allocation-free, length-bounded and sanitized (control
+bytes cannot forge extra log lines), and its formatting lives in the
+host-tested `ferrifirm-diagnostics` subcrate. There is still no
+exception/interrupt diagnostic dump (registers, fault address) and no
+production hardware support.
+
 ## Implementation
 
 The firmware is organized into Rust modules:
@@ -88,6 +105,7 @@ ferrifirm/
 │   ├── pei.rs
 │   └── dxe.rs
 ├── allocator/          # host-testable allocator subcrate
+├── diagnostics/        # host-testable panic diagnostics subcrate
 ├── scripts/
 │   └── check_no_hardcoded_paths.py
 ├── link.ld
@@ -115,6 +133,7 @@ The firmware uses:
 | HOB structures | Implemented |
 | DXE entry | Implemented |
 | DXE allocator primitive | Tested |
+| Panic diagnostics | Tested |
 | QEMU phase progression | Tested |
 | Complete platform driver environment | In development |
 | Production hardware support | Not yet established |
