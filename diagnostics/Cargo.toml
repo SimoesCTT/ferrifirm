@@ -1,9 +1,9 @@
 [package]
 name = "ferrifirm-diagnostics"
-version = "0.1.2"
+version = "0.1.3"
 edition = "2021"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/SimoesCTT/ferrifirm"
-description = "Allocation-free, bounded panic diagnostics for FerriFirm firmware"
+description = "Allocation-free, bounded panic and CPU-exception diagnostics for FerriFirm firmware"
 
 [dependencies]

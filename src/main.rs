@@ -4,6 +4,7 @@
 mod sec;
 mod pei;
 mod dxe;
+mod interrupts;
 
 use core::arch::asm;
 use core::panic::PanicInfo;
@@ -12,6 +13,10 @@ use ferrifirm_diagnostics::{write_panic_report, ByteSink, PanicLocation};
 
 #[no_mangle]
 pub extern "C" fn sec_main() -> ! {
+    // Load the exception IDT first, so a CPU exception anywhere in SEC,
+    // PEI or DXE prints a register dump instead of triple-faulting.
+    crate::interrupts::install_exception_handlers();
+
     unsafe {
         for &byte in b"FERRIFIRM: RUST SEC INITIALIZED\r\n" {
             asm!(
@@ -27,7 +32,7 @@ pub extern "C" fn sec_main() -> ! {
 }
 
 /// QEMU debug console (port 0xE9), the firmware's diagnostic output.
-struct DebugConsole;
+pub(crate) struct DebugConsole;
 
 impl ByteSink for DebugConsole {
     fn write_byte(&mut self, byte: u8) {

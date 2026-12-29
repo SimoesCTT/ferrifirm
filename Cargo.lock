@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "ferrifirm"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "ferrifirm-allocator",
  "ferrifirm-diagnostics",
@@ -12,8 +12,8 @@ dependencies = [
 
 [[package]]
 name = "ferrifirm-allocator"
-version = "0.1.2"
+version = "0.1.3"
 
 [[package]]
 name = "ferrifirm-diagnostics"
-version = "0.1.2"
+version = "0.1.3"

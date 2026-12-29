@@ -84,9 +84,31 @@ FERRIFIRM: HALTED
 
 The report is allocation-free, length-bounded and sanitized (control
 bytes cannot forge extra log lines), and its formatting lives in the
-host-tested `ferrifirm-diagnostics` subcrate. There is still no
-exception/interrupt diagnostic dump (registers, fault address) and no
-production hardware support.
+host-tested `ferrifirm-diagnostics` subcrate.
+
+### Exception diagnostics
+
+SEC loads an IDT covering CPU exception vectors 0-31 before PEI runs, so
+an exception anywhere in SEC, PEI or DXE is reported on the debug console
+instead of triple-faulting and resetting the machine silently:
+
+```text
+FERRIFIRM EXCEPTION #14 page fault
+  error=0x0000000000000002 cr2=0x0000000100000000
+  rip=0x... cs=0x... rflags=0x...
+  rsp=0x... ss=0x...
+  rax=0x... rbx=0x... rcx=0x... rdx=0x...
+  ...
+FERRIFIRM: HALTED
+```
+
+The dump includes the error code for vectors where the CPU pushes one,
+CR2 for a page fault, and every general register; its formatting and the
+IDT gate encoding live in the same host-tested `ferrifirm-diagnostics`
+subcrate. Exceptions are still fatal — there is no recovery, no
+external-interrupt handling and no TSS/IST exception stack yet, so an
+exception caused by a corrupt stack pointer may still escalate before
+anything prints. There is also still no production hardware support.
 
 ## Implementation
 
@@ -103,9 +125,10 @@ ferrifirm/
 │   ├── main.rs
 │   ├── sec.rs
 │   ├── pei.rs
-│   └── dxe.rs
+│   ├── dxe.rs
+│   └── interrupts.rs   # exception IDT and register-dump handler
 ├── allocator/          # host-testable allocator subcrate
-├── diagnostics/        # host-testable panic diagnostics subcrate
+├── diagnostics/        # host-testable panic/exception diagnostics subcrate
 ├── scripts/
 │   └── check_no_hardcoded_paths.py
 ├── link.ld
@@ -134,6 +157,7 @@ The firmware uses:
 | DXE entry | Implemented |
 | DXE allocator primitive | Tested |
 | Panic diagnostics | Tested |
+| Exception register dump (IDT, vectors 0-31) | Implemented, formatting host-tested |
 | QEMU phase progression | Tested |
 | Complete platform driver environment | In development |
 | Production hardware support | Not yet established |
