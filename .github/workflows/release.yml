@@ -1,0 +1,43 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to build and upload assets for"
+        required: true
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref_name }}
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: nightly-2026-11-21
+          targets: x86_64-unknown-none
+      - name: Host tests
+        run: cargo test -p ferrifirm-allocator -p ferrifirm-diagnostics --target x86_64-unknown-linux-gnu --locked
+      - name: Build ROM
+        run: |
+          TAG="${{ inputs.tag || github.ref_name }}"
+          VERSION="${TAG#v}"
+          ./build_rom.sh
+          python3 verify.py ferrifirm.rom
+          mkdir -p dist pkg
+          cp ferrifirm.rom "dist/ferrifirm-${VERSION}.rom"
+          git archive --format=zip --prefix="ferrifirm-${VERSION}/" -o "dist/ferrifirm-${VERSION}-source.zip" HEAD
+          cp "dist/ferrifirm-${VERSION}-source.zip" "dist/ferrifirm-${VERSION}.rom" pkg/
+          printf 'FerriFirm %s\nSource zip + ROM image built from tag %s.\nExceptions are fatal; QEMU was not run for 0.1.3. See release notes.\n' "$VERSION" "$TAG" > pkg/README.txt
+          (cd pkg && zip -r "../dist/FerriFirm-${VERSION}-source-and-ROM.zip" .)
+          sha256sum dist/*
+      - name: Upload release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ inputs.tag || github.ref_name }}"
+          gh release upload "$TAG" dist/* --clobber --repo "${{ github.repository }}"
